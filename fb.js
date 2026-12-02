@@ -299,6 +299,7 @@
     docs['meta/assets'] = { list: S.assets || [] };
     docs['meta/learn'] = { map: S.learn || {} };
     docs['meta/profiles'] = { list: S.profiles || [] };
+    if (S.giftList) docs['meta/gifts'] = { list: S.giftList }; // 기프티콘 목록(작은 사진 포함). 원본 사진(meta/gimg-*)은 백업 파일이 너무 커져서 빼요
     Object.keys(S.raw || {}).forEach((ym) => { docs['tx/' + ym] = { rows: S.raw[ym] }; });
     Object.keys(S.inbox || {}).forEach((id) => { docs['inbox/' + id] = S.inbox[id]; });
     return { app: 'ppyu', version: 1, savedAt: new Date().toISOString(), docs };
