@@ -1,6 +1,6 @@
 /* 쀼 가계부 서비스 워커: 앱 화면은 인터넷 먼저(실패하면 저장본), 아이콘·라이브러리는 저장본 먼저 */
-const CACHE = 'ppyu-2026.12.09-1225';
-const SHELL = ['./', 'index.html', 'fb.js?v=2026.12.09-1225', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'lib/xlsx.full.min.js', 'lib/firebase-app-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js', 'lib/PretendardVariable.woff2'];
+const CACHE = 'ppyu-2026.12.10-1017';
+const SHELL = ['./', 'index.html', 'fb.js?v=2026.12.10-1017', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'lib/xlsx.full.min.js', 'lib/firebase-app-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js', 'lib/PretendardVariable.woff2'];
 const LIB_HOSTS = ['cdnjs.cloudflare.com', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 const SHARE = 'ppyu-share'; // 갤러리에서 '공유 → 쀼 가계부'로 받은 사진을 앱이 꺼낼 때까지 잠깐 두는 곳
