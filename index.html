@@ -124,7 +124,8 @@ h2{margin:0;font-size:var(--t-md);font-weight:700}
 .mc-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:conic-gradient(#ef4444,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#ef4444)}
 .mc-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .av.s{width:18px;height:18px;border-radius:9px;font-size:9px}
-.avs{display:inline-flex}.ic .avs .av{position:static;width:16px;height:16px;font-size:8px;border-width:1.5px}.ic .avs .av+.av{margin-left:-6px}.otag{width:29px;flex-shrink:0;display:inline-flex}.ochip{display:inline-block;margin-right:2px;padding:0 5px;border-radius:5px;font-size:var(--t-xs);font-weight:500;line-height:1.5;vertical-align:1px;white-space:nowrap}.avs .av+.av{margin-left:-7px}
+.avs{display:inline-flex}.ic .avs .av{position:static;width:16px;height:16px;font-size:8px;border-width:1.5px}.ic .avs .av+.av{margin-left:-6px}.otag{width:29px;flex-shrink:0;display:inline-flex}.nametip{display:inline-flex;align-items:center;gap:6px;min-height:36px;max-width:100%;padding:4px 10px;border:0;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:var(--t-sm);line-height:1.35;text-align:left;cursor:pointer}.nametip span{flex-shrink:0;color:var(--sub)}.nametip.back{background:var(--soft);color:var(--sub)}.nametip b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.ochip{display:inline-block;margin-right:2px;padding:0 5px;border-radius:5px;font-size:var(--t-xs);font-weight:500;line-height:1.5;vertical-align:1px;white-space:nowrap}.avs .av+.av{margin-left:-7px}
 .amt-i{color:var(--income)}.amt-e{color:var(--expense)}.amt-x{color:var(--sub)}
 .period{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 0 12px}
 .period .label{font-size:var(--t-lg);font-weight:700;min-width:140px;text-align:center;border:0;background:transparent;color:var(--ink);font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border-radius:10px;cursor:pointer;padding:0 8px}
@@ -326,8 +327,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);margin:0;fle
 <script>window.FB_CONFIG = {"apiKey": "AIzaSyDSn7_SoLfwlu7xgGGWSbLOktSv_hyq8rM", "authDomain": "ppyu-gagyebu.firebaseapp.com", "projectId": "ppyu-gagyebu", "storageBucket": "ppyu-gagyebu.firebasestorage.app", "messagingSenderId": "88955801577", "appId": "1:88955801577:web:e88b42e4480cf702d54578"};
 window.FB_DEFAULTS = { "categories": {  "expense": [   {    "id": "e1",    "n": "식비",    "subs": [     {      "id": "e1.1",      "n": "외식"     },     {      "id": "e1.2",      "n": "식료품"     },     {      "id": "e1.3",      "n": "음료"     },     {      "id": "e1.4",      "n": "간식"     }    ]   },   {    "id": "e2",    "n": "데이트",    "subs": []   },   {    "id": "e3",    "n": "문화생활",    "subs": [     {      "id": "e3.1",      "n": "영화/공연"     },     {      "id": "e3.2",      "n": "음악/도서"     },     {      "id": "e3.3",      "n": "여행"     },     {      "id": "e3.4",      "n": "취미"     },     {      "id": "e3.5",      "n": "모임"     }    ]   },   {    "id": "e4",    "n": "교통/차량",    "subs": [     {      "id": "e4.1",      "n": "대중교통"     },     {      "id": "e4.2",      "n": "택시"     },     {      "id": "e4.3",      "n": "주차"     },     {      "id": "e4.4",      "n": "주유"     },     {      "id": "e4.5",      "n": "정비"     }    ]   },   {    "id": "e5",    "n": "패션/미용",    "subs": [     {      "id": "e5.1",      "n": "의류"     },     {      "id": "e5.2",      "n": "패션잡화"     },     {      "id": "e5.3",      "n": "헤어/뷰티"     },     {      "id": "e5.4",      "n": "세탁비"     }    ]   },   {    "id": "e6",    "n": "생활용품",    "subs": [     {      "id": "e6.1",      "n": "가구/가전"     },     {      "id": "e6.2",      "n": "주방/욕실"     },     {      "id": "e6.3",      "n": "잡화소모"     }    ]   },   {    "id": "e7",    "n": "주거/통신",    "subs": [     {      "id": "e7.1",      "n": "관리비"     },     {      "id": "e7.2",      "n": "공과금"     },     {      "id": "e7.3",      "n": "통신비"     },     {      "id": "e7.4",      "n": "대출이자"     },     {      "id": "e7.5",      "n": "세금"     },     {      "id": "e7.6",      "n": "구독료"     },     {      "id": "e7.7",      "n": "수수료"     }    ]   },   {    "id": "e8",    "n": "육아",    "subs": []   },   {    "id": "e9",    "n": "경조사비",    "subs": [     {      "id": "e9.1",      "n": "경조사비"     },     {      "id": "e9.2",      "n": "선물"     }    ]   },   {    "id": "e10",    "n": "건강",    "subs": [     {      "id": "e10.1",      "n": "운동"     },     {      "id": "e10.2",      "n": "병원"     },     {      "id": "e10.3",      "n": "약국"     }    ]   },   {    "id": "e11",    "n": "교육",    "subs": [     {      "id": "e11.1",      "n": "학비"     },     {      "id": "e11.2",      "n": "학원비"     },     {      "id": "e11.3",      "n": "교재비"     }    ]   },   {    "id": "e12",    "n": "기타",    "subs": []   }  ],  "income": [   {    "id": "i1",    "n": "월급",    "subs": []   },   {    "id": "i2",    "n": "상여",    "subs": []   },   {    "id": "i3",    "n": "부수입",    "subs": []   },   {    "id": "i4",    "n": "용돈",    "subs": []   },   {    "id": "i5",    "n": "금융소득",    "subs": []   },   {    "id": "i7",    "n": "빌려준 돈",    "subs": []   },   {    "id": "i8",    "n": "세금 환급",    "subs": []   },   {    "id": "i9",    "n": "기타",    "subs": []   }  ] }, "kinds": [  {   "id": "cash",   "n": "현금",   "subs": [    "현금"   ]  },  {   "id": "bank",   "n": "은행",   "subs": [    "은행"   ]  },  {   "id": "credit",   "n": "신용카드",   "subs": [    "신용카드"   ]  },  {   "id": "check",   "n": "체크카드",   "subs": [    "체크카드"   ]  },  {   "id": "prepaid",   "n": "선불식카드",   "subs": [    "선불식카드"   ]  },  {   "id": "save",   "n": "저축",   "subs": [    "저축"   ]  },  {   "id": "invest",   "n": "투자",   "subs": [    "투자"   ]  },  {   "id": "estate",   "n": "부동산",   "subs": [    "부동산"   ]  },  {   "id": "dep",   "n": "보증금",   "subs": [    "보증금"   ]  },  {   "id": "pension",   "n": "연금",   "subs": [    "연금"   ]  },  {   "id": "insure",   "n": "보험",   "subs": [    "보험"   ]  },  {   "id": "loan",   "n": "대출",   "subs": [    "대출"   ]  },  {   "id": "etc",   "n": "기타",   "subs": [    "기타"   ]  } ], "months": [], "rates": {  "USD": 1350 }, "seq": 0, "spenders": []};
 window.FB_LEGACY = {"book": "ppyu", "ownerHash": "dff9ea7b6f29e0f3a892e760573a52025ab4c5cd741bd213c3e7dc1db73dd719"};
-window.APP_VERSION = "2026.12.22-1753";</script>
-<script src="fb.js?v=2026.12.22-1753"></script>
+window.APP_VERSION = "2026.12.23-1657";</script>
+<script src="fb.js?v=2026.12.23-1657"></script>
 <script>
 (() => {
 'use strict';
@@ -1219,10 +1220,10 @@ async function saveEditor() {
     await removeDrafts(draft.batch, [draft.id]);
     const key = normM(e.src || '');
     if (key) {
-      const tpl = { t: o.t, c: o.c, s: o.s, to: o.to || '', ct: o.ct !== e.src ? o.ct : '' };
+      const tpl = { t: o.t, c: o.c, s: o.s, to: o.to || '', ct: o.ct && o.ct !== e.src ? o.ct : ((S.learn || {})[key] || {}).ct || '' }; // 추천 이름은 가장 최근에 바꿔 저장한 것 하나
       S.learn = { ...(S.learn || {}), [key]: tpl }; S.db.doc('meta/learn').set({ map: S.learn }).catch(() => {});
       const b = S.inbox[draft.batch];
-      if (b) { let n = 0; const rows = b.rows.map((r) => { if (normM(r.src || '') !== key) return r; n++; return { ...r, t: tpl.t, c: tpl.c, s: tpl.s, to: tpl.to, ct: tpl.ct || r.ct }; });
+      if (b) { let n = 0; const rows = b.rows.map((r) => { if (normM(r.src || '') !== key) return r; n++; return { ...r, t: tpl.t, c: tpl.c, s: tpl.s, to: tpl.to, ct: o.ct || r.ct }; });
         if (n) { S.inbox[draft.batch] = { ...b, rows }; await S.db.doc('inbox/' + draft.batch).set(S.inbox[draft.batch]); render(); toast(`같은 가맹점 초안 ${n}건에도 똑같이 적용했어요.`); return; } }
     }
   }
@@ -2346,6 +2347,14 @@ function viewStats() {
 
 // ---------- 알림함 · 엑셀 가져오기 ----------
 const inboxCount = () => Object.values(S.inbox).reduce((t, b) => t + (b.rows || []).length, 0);
+// 가져온 이름은 파일 그대로 두고, 전에 바꿔 저장한 이름은 추천만 해요. 바꾼 뒤에는 원래 이름으로 되돌릴 수 있어요
+function nameTip(src, ct) {
+  if (!src) return null;
+  if ((ct || '').trim() !== src) return { k: '원래 내용', ct: src };
+  const l = (S.learn || {})[normM(src)];
+  return l && l.ct && l.ct !== src ? { k: '추천', ct: l.ct } : null;
+}
+const nameTipBtn = (tip, attrs) => `<button class="nametip${tip.k === '추천' ? '' : ' back'}" ${attrs} aria-label="${tip.k} ${esc(tip.ct)}(으)로 바꾸기"><span>${tip.k}</span><b>${esc(tip.ct)}</b></button>`;
 function inboxBanner() { const n = inboxCount(); return n ? `<button class="card row bd-empty" data-act="inbox-open"><span style="color:var(--accent);display:flex">${svg('M12 20V9M7 14l5-5 5 5M4 4h16', 20, 2)}</span><span class="grow">가져온 초안 <b>${n}건</b> 확인하기</span>${CHEV}</button>` : ''; }
 function viewInboxScreen() {
   const body = viewInbox().replace(/^<div class="top">[\s\S]*?<\/div>/, '');
@@ -2369,12 +2378,12 @@ function viewInbox() {
         <span class="sub" style="line-height:1.5">${esc([...new Set(b.rows.map((r) => r.a))].map(aName).join(' · ') || aName(b.asset))} · ${b.rows.length}건</span>
         ${unk ? `<span class="warnbox" style="padding:8px 12px">분류가 없는 초안 ${unk}건은 눌러서 분류를 골라야 올릴 수 있어요.</span>` : ''}
       </div>
-      <div style="padding:0 8px 0 16px">${b.rows.slice().sort((x, y) => (x.ts < y.ts ? 1 : x.ts > y.ts ? -1 : 0)).map((r) => { const miss = r.t !== 'x' && !CAT[r.c]; const d = tsDate(r.ts); return `<div class="row" style="border-bottom:1px solid var(--line);gap:4px">
+      <div style="padding:0 8px 0 16px">${b.rows.slice().reverse().sort((x, y) => (x.ts < y.ts ? -1 : x.ts > y.ts ? 1 : 0)).map((r) => { const miss = r.t !== 'x' && !CAT[r.c]; const d = tsDate(r.ts); const tip = nameTip(r.src, r.ct); return `<div style="border-bottom:1px solid var(--line)"><div class="row" style="gap:4px">
         <button class="row grow" style="border:0;background:transparent;padding:12px 0;text-align:left;gap:12px;min-width:0" data-act="draft-edit" data-b="${bid}" data-v="${r.id}">
           <span style="width:36px;flex-shrink:0;text-align:center;line-height:1.2"><b style="display:block;font-size:var(--t-md)">${d.getDate()}</b><span class="faint" style="font-size:11px">${d.getMonth() + 1}월</span></span>
           <span class="grow" style="min-width:0"><span style="display:block;line-height:1.4;overflow-wrap:anywhere">${esc(r.ct || '내용 없음')}</span><span style="display:block;font-size:var(--t-sm);line-height:1.4;color:${miss ? 'var(--warn-fg)' : 'var(--sub)'}">${miss ? '분류를 골라 주세요' : esc(catLabel(r))}</span></span>
           <b class="${r.t === 'i' ? 'amt-i' : r.t === 'e' ? 'amt-e' : 'amt-x'}" style="white-space:nowrap">${r.t === 'i' ? '+' : r.t === 'e' ? '-' : ''}${won(r.amt)}</b></button>
-        <button class="icon-btn" style="width:36px;color:var(--faint);flex-shrink:0" data-act="draft-del" data-b="${bid}" data-v="${r.id}" aria-label="${esc(r.ct || '초안')} 버리기">${svg('M6 6l12 12M18 6L6 18', 16, 2)}</button></div>`; }).join('')}</div>
+        <button class="icon-btn" style="width:36px;color:var(--faint);flex-shrink:0" data-act="draft-del" data-b="${bid}" data-v="${r.id}" aria-label="${esc(r.ct || '초안')} 버리기">${svg('M6 6l12 12M18 6L6 18', 16, 2)}</button></div>${tip ? `<div style="padding:0 8px 12px 48px;margin-top:-4px">${nameTipBtn(tip, `data-act="draft-tip" data-b="${bid}" data-v="${r.id}"`)}</div>` : ''}</div>`; }).join('')}</div>
       <div class="row" style="padding:12px 16px 16px"><button class="btn danger" style="border-color:transparent" data-act="batch-del" data-b="${bid}">모두 버리기</button><span class="grow"></span><button class="btn ink" data-act="batch-up" data-b="${bid}" ${ok ? '' : 'disabled'}>${unk ? `${ok}건 올리기` : `${ok}건 모두 올리기`}</button></div>
     </div>`;
   }).join('') : `<div class="empty" style="padding:32px 8px">확인할 초안이 없어요.</div>`}
@@ -2521,7 +2530,7 @@ function buildPreview() {
     const g = content2cat[t + '|' + ct.replace(/\s/g, '')] || [];
     const ow = (A(asset) || { owner: [firstMem()] }).owner; const owner = ow.length > 1 ? defaultSp() : ow[0];
     const lr = t === 'e' && (S.learn || {})[normM(ct)];
-    out.push({ id: 'd' + i, ts, t: lr ? lr.t : t, a: asset, to: lr ? lr.to || '' : '', c: lr ? lr.c : (g[0] || ''), s: lr ? lr.s : (g[1] || ''), amt: amtK, fx: fxA ? r2(amt) : 0, ct: lr && lr.ct ? lr.ct : ct, src: ct, sp: owner, dup, cancel, on: !dup && !cancel });
+    out.push({ id: 'd' + i, ts, t: lr ? lr.t : t, a: asset, to: lr ? lr.to || '' : '', c: lr ? lr.c : (g[0] || ''), s: lr ? lr.s : (g[1] || ''), amt: amtK, fx: fxA ? r2(amt) : 0, ct, src: ct, sp: owner, dup, cancel, on: !dup && !cancel });
   }
   out.sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0));
   im.rows = out; im.step = 2;
@@ -2562,7 +2571,7 @@ function viewImport() {
       <div class="row"><span class="sub grow">선택한 지출 합계</span><b class="amt-e">${won(on.filter((r) => r.t === 'e').reduce((s, r) => s + r.amt, 0))}원</b></div>
       <span class="faint" style="line-height:1.5">같은 자산·같은 날짜·같은 금액의 내역이 이미 있으면 그 수만큼 이미 있는 것으로 보고 뺐어요. 분류는 전에 같은 내용에 지정한 것으로 채웠어요.</span></div>
       <div class="row" style="padding:0 4px"><label class="row grow"><input type="checkbox" id="imp-all" ${on.length === im.rows.length ? 'checked' : ''} data-act="imp-all">전체 선택</label>${unk ? `<span style="font-size:var(--t-sm);color:var(--warn-fg)">분류 미지정 ${unk}건</span>` : ''}</div>
-      <div class="card" style="padding:0 16px">${im.rows.map((r) => `<label class="row" style="min-height:var(--h-field);padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer">
+      <div class="card" style="padding:0 16px">${im.rows.slice().reverse().map((r) => `<label class="row" style="min-height:var(--h-field);padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer">
         <input type="checkbox" id="imp-r-${r.id}" ${r.on ? 'checked' : ''} data-act="imp-row" data-v="${r.id}" aria-label="${esc(r.ct)} 선택">
         <span class="grow"><span style="display:block;line-height:1.35;overflow-wrap:anywhere">${esc(r.ct || '내용 없음')}</span><span style="display:block;font-size:var(--t-sm);color:${r.dup || r.cancel ? 'var(--faint)' : CAT[r.c] ? 'var(--sub)' : 'var(--warn-fg)'}">${+r.ts.slice(4, 6)}.${+r.ts.slice(6, 8)} · ${r.dup ? '이미 있어요' : r.cancel ? '취소된 결제' : CAT[r.c] ? esc(catLabel(r)) : '분류 미지정 · 알림함에서 골라요'}</span></span>
         <b class="${r.t === 'i' ? 'amt-i' : 'amt-e'}" style="white-space:nowrap">${won(r.amt)}</b></label>`).join('') || '<p class="empty">읽은 내역이 없어요.</p>'}</div>`;
@@ -3082,6 +3091,10 @@ document.addEventListener('click', async (ev) => {
     case 'imp-back': S.imp.step = 1; renderLayer(); break;
     case 'imp-save': saveImport(); break;
     case 'draft-edit': { const b = S.inbox[el.dataset.b]; const r = b && b.rows.find((x) => x.id === v); if (r) openEditor({ ...r, to: r.to || '', m: r.m || '' }, 'draft', { batch: el.dataset.b, id: r.id }); break; }
+    case 'draft-tip': { const bid = el.dataset.b, b = S.inbox[bid]; const r = b && b.rows.find((x) => x.id === v); const tip = r && nameTip(r.src, r.ct); if (!tip) break;
+      let n = 0; S.inbox[bid] = { ...b, rows: b.rows.map((x) => { if (normM(x.src || '') !== normM(r.src)) return x; n++; return { ...x, ct: tip.ct }; }) }; render(); // 같은 가맹점 초안은 한 번에
+      if (n > 1) toast(`같은 가맹점 초안 ${n}건의 내용을 바꿨어요.`);
+      try { await S.db.doc('inbox/' + bid).set(S.inbox[bid]); } catch (e) { toast('내용을 저장하지 못했어요. 다시 시도해 주세요.'); } break; }
     case 'draft-del': await removeDrafts(el.dataset.b, [v]); break;
     case 'batch-del': { const bid = el.dataset.b; const n = ((S.inbox[bid] || {}).rows || []).length; askConfirm({ title: '이 초안 묶음을 버릴까요?', body: `초안 ${n}건이 모두 사라져요.`, ok: '버리기' }, async () => { await S.db.doc('inbox/' + bid).delete(); delete S.inbox[bid]; render(); toast('초안을 버렸어요.'); }); break; }
     case 'cf-close': S.confirm = null; renderLayer(); break;
