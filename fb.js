@@ -8,6 +8,7 @@
    - books/{id}                { owner, name, members: { uid: { email, name, role } } }
    - books/{id}/invites/{code} { by, expires, used, usedBy }
    - books/{id}/meta|tx|inbox  가계부 내용 (j 글자)
+   - books/{id}/meta/p-…       바꾼 항목만 적는 곳 (k). 아래 '바꾼 것만 저장하기' 참고
 */
 (function () {
   const FB = {};
@@ -25,24 +26,153 @@
   // ---------- 문서 모양 맞추기 ----------
   const enc = (d) => ({ j: JSON.stringify(d), u: TS() });
   const dec = (raw) => { try { return raw && typeof raw.j === 'string' ? JSON.parse(raw.j) : {}; } catch (e) { return {}; } };
-  const snap = (s) => ({ id: s.id, exists: s.exists, data: () => dec(s.data()) });
+  // ---------- 바꾼 것만 저장하기 ----------
+  // 예전에는 문서(한 달 내역, 설정, 자산)를 통째로 다시 써서, 둘이 비슷한 때에 적으면 한쪽이 지워졌어요.
+  // 지금은 문서를 항목(내역 한 건, 자산 하나, 설정 하나)으로 나눠서 달라진 항목만 meta/p-… 문서의 k 칸에 적어요.
+  //   보이는 내용 = 예전 문서(j) + k 에 적힌 항목 (k 값이 null이면 지운 항목)
+  // 예전 문서는 고치지 않고 그대로 남겨 둬요. 아직 옛 버전인 폰이 예전 문서를 통째로 써도 k 는 지워지지 않아요.
+  const e1 = (x) => String(x).replace(/~/g, '~0').replace(/\//g, '~1').replace(/#/g, '~2').replace(/@/g, '~3').replace(/\{/g, '~4');
+  const u1 = (x) => x.replace(/~4/g, '{').replace(/~3/g, '@').replace(/~2/g, '#').replace(/~1/g, '/').replace(/~0/g, '~');
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const idOf = (x) => (Array.isArray(x) ? x[0] : isObj(x) ? x.id : null);
+  // 문서 → { 항목 이름: JSON 글자 }. '이름#id'는 목록의 한 건, '이름@'는 목록 순서, '이름{'는 묶음이 있다는 표시
+  function flat(d, path) {
+    const out = {}; const keepOrder = !path.startsWith('tx/'); // 내역은 앱이 날짜순으로 다시 정렬해서 순서를 안 적어요
+    const walk = (key, v, depth) => {
+      if (Array.isArray(v)) {
+        const ids = v.map(idOf);
+        if (ids.every((x) => typeof x === 'string' && x) && new Set(ids).size === ids.length) {
+          out[key + '@'] = keepOrder ? JSON.stringify(ids) : '[]';
+          v.forEach((x, i) => { out[key + '#' + e1(ids[i])] = JSON.stringify(x); }); return;
+        }
+      } else if (isObj(v) && depth < 2) { out[key + '{'] = '1'; Object.keys(v).forEach((n) => walk(key + '/' + e1(n), v[n], depth + 1)); return; }
+      out[key] = JSON.stringify(v);
+    };
+    const c = JSON.parse(JSON.stringify(d || {}));
+    Object.keys(c).forEach((n) => walk(e1(n), c[n], 1));
+    return out;
+  }
+  function unflat(f) {
+    const root = {}; const lists = {};
+    const at = (key) => { const segs = key.split('/').map(u1); const last = segs.pop(); let o = root; segs.forEach((n) => { if (!isObj(o[n])) o[n] = {}; o = o[n]; }); return [o, last]; };
+    Object.keys(f).forEach((key) => {
+      const h = key.indexOf('#');
+      if (h >= 0) { const l = (lists[key.slice(0, h)] = lists[key.slice(0, h)] || { items: new Map() }); l.items.set(u1(key.slice(h + 1)), JSON.parse(f[key])); return; }
+      if (key.endsWith('@')) { const n = key.slice(0, -1); (lists[n] = lists[n] || { items: new Map() }).order = JSON.parse(f[key]); return; }
+      if (key.endsWith('{')) { const [o, n] = at(key.slice(0, -1)); if (!isObj(o[n])) o[n] = {}; return; }
+      const [o, n] = at(key); o[n] = JSON.parse(f[key]);
+    });
+    Object.keys(lists).forEach((key) => {
+      const { order, items } = lists[key]; const out = [];
+      (order || []).forEach((id) => { if (items.has(id)) { out.push(items.get(id)); items.delete(id); } });
+      [...items.keys()].sort().forEach((id) => out.push(items.get(id))); // 순서에 없는 것은 상대가 같은 때에 넣은 것
+      const [o, n] = at(key); o[n] = out;
+    });
+    return root;
+  }
+  const overlay = (f, k) => { const o = { ...f }; Object.keys(k || {}).forEach((n) => { if (k[n] === null) delete o[n]; else o[n] = k[n]; }); return o; };
+  const diff = (a, b) => { const k = {}; Object.keys(b).forEach((n) => { if (a[n] !== b[n]) k[n] = b[n]; }); Object.keys(a).forEach((n) => { if (!(n in b)) k[n] = null; }); return k; };
+  const pidOf = (path) => 'p-' + path.replace('/', '-');
+  const pathOf = (pid) => pid.slice(2).replace('-', '/');
+  const pref = (path) => fs.doc(BASE + 'meta/' + pidOf(path));
+  const whole = (path) => path.startsWith('meta/gimg-'); // 기프티콘 원본 사진은 나눌 것이 없어요
+  // 인터넷이 없으면 서버 답이 안 와요. 기기에는 바로 저장되니 조금만 기다리고 넘어가요 (나중에 거절되면 알려 줘요)
+  const settle = (pr) => new Promise((res, rej) => {
+    let done = false; const t = setTimeout(() => { done = true; res(); }, navigator.onLine === false ? 100 : 2500);
+    pr.then(() => { clearTimeout(t); res(); }, (e) => { clearTimeout(t); if (done) { if (shim.onLate) shim.onLate(e); } else rej(e); });
+  });
+
+  const J = new Map(), P = new Map(), known = new Map(); // 예전 문서 글자, 항목 문서, 앱이 마지막으로 받은 모습
+  const jflat = new Map(); const fresh = {}; const loaded = {}; const docSubs = new Map(), colSubs = new Map(); let wasSynced = false;
+  function baseFlat(path) {
+    const j = J.get(path); if (j === undefined) return {};
+    const c = jflat.get(path); if (c && c.j === j) return c.f;
+    const f = flat(dec({ j }), path); jflat.set(path, { j, f }); return f;
+  }
+  const exists = (path) => J.has(path) || (!path.startsWith('inbox/') && P.has(path) && Object.values(P.get(path).k || {}).some((v) => v !== null));
+  function look(path) {
+    const f = overlay(baseFlat(path), (P.get(path) || {}).k); known.set(path, f);
+    const ex = exists(path); if (!ex) known.delete(path);
+    return { id: path.split('/')[1], exists: ex, data: () => (ex ? unflat(f) : {}) };
+  }
+  const sendDoc = (path) => { const fn = docSubs.get(path); if (fn && loaded.P && loaded[path]) fn(look(path)); };
+  function sendCol(col, paths) {
+    const fn = colSubs.get(col); if (!fn || !loaded.P || !loaded[col]) return;
+    const ch = []; new Set(paths).forEach((p) => { const had = known.has(p); const s = look(p); if (s.exists) ch.push({ type: had ? 'modified' : 'added', doc: s }); else ch.push({ type: 'removed', doc: s }); });
+    if (paths.length && !ch.length && loaded[col + ':sent']) return;
+    loaded[col + ':sent'] = true; fn({ docChanges: () => ch });
+  }
+  const colPaths = (col) => [...new Set([...J.keys(), ...P.keys()])].filter((p) => p.startsWith(col + '/'));
+  function setFresh(name, meta) {
+    fresh[name] = !meta.fromCache; const now = shim.synced();
+    if (now && !wasSynced) { setTimeout(freeze, 1500); if (FB.render) FB.render(); }
+    wasSynced = now;
+  }
+  const listen = { includeMetadataChanges: true };
+  function watchPatches(err) {
+    const id = firebase.firestore.FieldPath.documentId();
+    fs.collection(BASE + 'meta').where(id, '>=', 'p-').where(id, '<', 'p.').onSnapshot(listen, (qs) => {
+      const paths = qs.docChanges().map((c) => { const p = pathOf(c.doc.id); if (c.type === 'removed') P.delete(p); else P.set(p, c.doc.data()); return p; });
+      if (!loaded.P) { loaded.P = true; docSubs.forEach((fn, p) => sendDoc(p)); colSubs.forEach((fn, c) => sendCol(c, colPaths(c))); }
+      else if (paths.length) { paths.forEach((p) => { if (docSubs.has(p)) sendDoc(p); }); colSubs.forEach((fn, c) => { const mine = paths.filter((p) => p.startsWith(c + '/')); if (mine.length) sendCol(c, mine); }); }
+      setFresh('P', qs.metadata);
+    }, err);
+  }
+  function plan(b, path, d) {
+    if (whole(path) || (path.startsWith('inbox/') && !J.has(path))) { b.set(fs.doc(BASE + path), enc(d)); if (!whole(path)) known.set(path, flat(d, path)); return; }
+    const f = flat(d, path); const k = diff(known.get(path) || {}, f); known.set(path, f);
+    if (Object.keys(k).length) b.set(pref(path), { k, u: TS() }, { merge: true });
+  }
+  const planDel = (b, path) => { b.delete(fs.doc(BASE + path)); if (!whole(path)) { b.delete(pref(path)); known.delete(path); } };
   const shim = {
+    onLate: null,
+    // 지금 보이는 내용이 서버의 최신 내용인지 (기기 저장본이면 false)
+    synced: () => !!(fresh.P && fresh.tx && fresh['meta/config']),
+    // 여러 문서를 한 번에 저장해요. 모두 되거나 모두 안 돼요. [[경로, 내용 또는 null(지우기)], …]
+    batch(list) { const b = fs.batch(); list.forEach(([p, d]) => (d === null ? planDel(b, p) : plan(b, p, d))); return settle(b.commit()); },
     doc(p) {
-      const r = fs.doc(BASE + p);
       return {
-        set: (d) => r.set(enc(d)),
-        update: async (d) => { const cur = await r.get(); return r.set(enc({ ...dec(cur.data()), ...d })); },
-        delete: () => r.delete(),
-        get: async () => snap(await r.get()),
-        onSnapshot: (fn, err) => r.onSnapshot((s) => fn(snap(s)), err),
+        set: (d) => shim.batch([[p, d]]),
+        delete: () => shim.batch([[p, null]]),
+        get: async () => { const s = await fs.doc(BASE + p).get(); return { id: s.id, exists: s.exists, data: () => dec(s.data()) }; },
+        onSnapshot: (fn, err) => {
+          docSubs.set(p, fn);
+          return fs.doc(BASE + p).onSnapshot(listen, (s) => {
+            const j = s.exists ? (s.data() || {}).j : undefined; const same = loaded[p] && J.get(p) === j;
+            if (j === undefined) J.delete(p); else J.set(p, j);
+            loaded[p] = true; if (!same) sendDoc(p); setFresh(p, s.metadata);
+          }, err);
+        },
       };
     },
-    collection(p) {
-      const c = fs.collection(BASE + p);
-      const wrap = (qs) => ({ docs: qs.docs.map(snap), docChanges: () => qs.docChanges().map((ch) => ({ type: ch.type, doc: snap(ch.doc) })) });
-      return { onSnapshot: (fn, err) => c.onSnapshot((qs) => fn(wrap(qs)), err), get: async () => wrap(await c.get()) };
+    collection(col) {
+      return { onSnapshot: (fn, err) => {
+        colSubs.set(col, fn);
+        return fs.collection(BASE + col).onSnapshot(listen, (qs) => {
+          const paths = qs.docChanges().map((c) => { const p = col + '/' + c.doc.id; if (c.type === 'removed') J.delete(p); else J.set(p, c.doc.data().j || '{}'); return p; });
+          const first = !loaded[col]; loaded[col] = true;
+          if (first) sendCol(col, colPaths(col)); else if (paths.length) sendCol(col, paths);
+          setFresh(col, qs.metadata);
+        }, err);
+      } };
     },
   };
+  // 예전 문서의 내용을 항목 문서로 한 번 옮겨 적어요 (m 표시). 이미 고친 항목은 건드리지 않고, 예전 문서도 지우지 않아요
+  let freezing = false;
+  async function freeze() {
+    if (freezing || !shim.synced()) return; freezing = true;
+    try {
+      for (const path of [...J.keys()]) {
+        if (path.startsWith('inbox/') || (P.get(path) || {}).m || !shim.synced()) continue;
+        await fs.runTransaction(async (t) => {
+          const a = await t.get(fs.doc(BASE + path)); const p = await t.get(pref(path)); const pd = p.exists ? p.data() : {};
+          if (!a.exists || pd.m) return;
+          const f = flat(dec(a.data()), path); const k = {}; Object.keys(f).forEach((n) => { if (!(n in (pd.k || {}))) k[n] = f[n]; });
+          t.set(pref(path), Object.keys(k).length ? { k, m: 1 } : { m: 1 }, { merge: true });
+        });
+      }
+    } catch (e) { /* 다음에 열 때 다시 해요 */ } finally { freezing = false; }
+  }
 
   // ---------- 파일 받기 ----------
   FB.downloads = {
@@ -176,9 +306,10 @@
   // ---------- 처음 들어온 사람: 가계부에서 쓸 이름 고르기 ----------
   const COLORS = ['#0F766E', '#C2410C', '#6D28D9', '#B45309', '#BE185D', '#1D4ED8', '#4D7C0F', '#475569'];
   async function chooseName() {
-    const ref = fs.doc(BASE + 'meta/config');
-    const snap0 = await ref.get(); if (!snap0.exists) return;
-    let cfg = dec(snap0.data());
+    const read = async () => { const [a, p] = [await fs.doc(BASE + 'meta/config').get(), await pref('meta/config').get()]; return a.exists || p.exists ? overlay(flat(dec(a.data()), 'meta/config'), p.exists ? p.data().k : {}) : null; };
+    const write = (f, c) => settle(pref('meta/config').set({ k: diff(f, flat(c, 'meta/config')), u: TS() }, { merge: true }));
+    const f0 = await read(); if (!f0) return;
+    let cfg = unflat(f0);
     const accounts = cfg.accounts || {};
     if (accounts[user.uid]) return;
     const sps = cfg.spenders || [];
@@ -187,7 +318,7 @@
     const nameOf = (m) => m.n || m.id;
     const hay = (user.displayName || '') + ' ' + (user.email || '').split('@')[0];
     const guess = free.find((m) => hay.includes(nameOf(m)));
-    if (guess && !FB.justJoined) { cfg = { ...cfg, accounts: { ...accounts, [user.uid]: guess.id } }; await ref.set(enc(cfg)); return; }
+    if (guess && !FB.justJoined) { cfg = { ...cfg, accounts: { ...accounts, [user.uid]: guess.id } }; await write(f0, cfg); return; }
     const picked = await new Promise((res) => {
       let sel = guess ? guess.id : '';
       const draw = () => {
@@ -206,7 +337,7 @@
       };
       draw();
     });
-    const fresh = await ref.get(); cfg = dec(fresh.data());
+    const f1 = await read(); cfg = unflat(f1);
     let id = picked.id;
     if (!id) {
       const exist = (cfg.spenders || []).find((m) => nameOf(m) === picked.name || m.id === picked.name);
@@ -215,7 +346,7 @@
     }
     cfg.accounts = { ...(cfg.accounts || {}), [user.uid]: id };
     gate('<h1>준비하는 중이에요…</h1>');
-    await ref.set(enc(cfg));
+    await write(f1, cfg);
   }
 
   FB.open = async function () {
@@ -236,6 +367,7 @@
       if (FB.book && !(FB.book.members || {})[user.uid]) return kicked();
       if (window.FB.render) window.FB.render();
     }, (e) => { if (e.code === 'permission-denied') kicked(); });
+    watchPatches((e) => { if (e.code === 'permission-denied') kicked(); });
     FB.afterOpen();
     return shim;
   };
@@ -308,8 +440,10 @@
     const keys = Object.keys(data.docs);
     const del = [];
     for (const col of ['tx', 'inbox']) { const qs = await fs.collection(BASE + col).get(); qs.docs.forEach((d) => { if (!data.docs[col + '/' + d.id]) del.push(col + '/' + d.id); }); }
+    const old = await fs.collection(BASE + 'meta').where(firebase.firestore.FieldPath.documentId(), '>=', 'p-').where(firebase.firestore.FieldPath.documentId(), '<', 'p.').get();
+    old.docs.forEach((d) => { const p = pathOf(d.id); if (!p.startsWith('meta/') && !data.docs[p] && !del.includes(p)) del.push(p); });
     const ops = keys.map((k) => ['set', k]).concat(del.map((k) => ['del', k]));
-    const apply = (b, [op, k]) => { const r = fs.doc(BASE + k); if (op === 'set') b.set(r, enc(data.docs[k])); else b.delete(r); };
+    const apply = (b, [op, k]) => { const r = fs.doc(BASE + k); if (op === 'set') b.set(r, enc(data.docs[k])); else b.delete(r); if (whole(k)) return; if (op === 'set' && !k.startsWith('inbox/')) b.set(pref(k), { k: flat(data.docs[k], k), m: 1, u: TS() }); else b.delete(pref(k)); };
     for (let i = 0; i < ops.length; i += 100) {
       const part = ops.slice(i, i + 100);
       try { const b = fs.batch(); part.forEach((o) => apply(b, o)); await b.commit(); }
@@ -339,7 +473,23 @@
       bar(`<div><b>로그아웃할까요?</b><br>다시 쓰려면 구글 계정으로 로그인하면 돼요.</div><div class="fb-row"><button class="fb-btn" data-fb="close">취소</button><button class="fb-btn dark" data-fb="logout-ok">로그아웃</button></div>`);
       return;
     }
-    if (act === 'logout-ok') { await auth.signOut(); try { await fs.clearPersistence(); } catch (e) {} location.reload(); return; }
+    if (act === 'logout-ok' || act === 'logout-force') {
+      bar('<div><b>로그아웃하는 중이에요…</b></div>');
+      if (act === 'logout-ok') {
+        const sent = await Promise.race([fs.waitForPendingWrites().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 4000))]);
+        if (!sent) { bar(`<div><b>아직 서버에 올라가지 않은 내용이 있어요</b><br>지금 로그아웃하면 이 기기에서만 적은 내용이 사라져요. 인터넷에 연결한 뒤 다시 해 주세요.</div><div class="fb-row"><button class="fb-btn" data-fb="close">취소</button><button class="fb-btn danger" data-fb="logout-force">그래도 로그아웃</button></div>`); return; }
+      }
+      // 이 기기에 남은 장부를 지워요. 연결을 먼저 끝내야 지울 수 있어요
+      let clean = true;
+      try { await auth.signOut(); } catch (e) {}
+      window.FB_OUT = true;
+      try { await fs.terminate(); await fs.clearPersistence(); } catch (e) { clean = false; }
+      try { ['ppyu.resume', 'ppyu.shareDebug'].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+      try { await caches.delete('ppyu-share'); } catch (e) {}
+      if (!clean) { bar('<div><b>로그아웃했어요</b><br>다른 탭에 가계부가 열려 있어서 이 기기의 내역을 다 지우지 못했어요. 다른 탭을 닫고 다시 로그인한 뒤 로그아웃해 주세요.</div><div class="fb-row"><button class="fb-btn dark" data-fb="reload">알겠어요</button></div>'); return; }
+      location.reload(); return;
+    }
+    if (act === 'reload') { location.reload(); return; }
 
     if (act === 'fb-invite') {
       const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => 'abcdefghijkmnpqrstuvwxyzACDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 55]).join('');

@@ -7,6 +7,7 @@ service cloud.firestore {
     function isMember(b) { return signedIn() && me() in bookData(b).members; }
     function isOwner(b) { return signedIn() && bookData(b).owner == me(); }
     function inviteData(b, c) { return get(/databases/$(database)/documents/books/$(b)/invites/$(c)).data; }
+    function inviteAfter(b, c) { return getAfter(/databases/$(database)/documents/books/$(b)/invites/$(c)).data; }
 
     // 내 계정이 어떤 가계부에 들어가 있는지
     match /users/{uid} {
@@ -36,7 +37,10 @@ service cloud.firestore {
           && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([me()])
           && request.resource.data.members[me()].role == 'member'
           && inviteData(b, request.resource.data.members[me()].invite).used == false
-          && inviteData(b, request.resource.data.members[me()].invite).expires > request.time)
+          && inviteData(b, request.resource.data.members[me()].invite).expires > request.time
+          // 참여하면서 그 초대 코드를 반드시 '사용함'으로 바꿔야 해요 → 링크 하나로 한 명만
+          && inviteAfter(b, request.resource.data.members[me()].invite).used == true
+          && inviteAfter(b, request.resource.data.members[me()].invite).usedBy == me())
       );
 
       // 초대 링크
